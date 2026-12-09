@@ -1,7 +1,11 @@
 import { ExhibitionWall } from "@/components/gallery/ExhibitionWall";
-import { PROJECTS } from "@/data/projects";
+import { getAllProjects } from "@/lib/projects";
 
-export default function HomePage() {
+export const revalidate = 60; // Rafraîchit le catalogue toutes les 60s après ajout dans Supabase
+
+export default async function HomePage() {
+  const projects = await getAllProjects();
+
   return (
     <div>
       <section className="mx-auto max-w-6xl px-6 pb-8 pt-20">
@@ -17,7 +21,7 @@ export default function HomePage() {
         </p>
       </section>
 
-      <ExhibitionWall projects={PROJECTS} />
+      <ExhibitionWall projects={projects} />
     </div>
   );
 }

@@ -3,12 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PROJECTS } from "@/data/projects";
 import { ZoomLightbox } from "@/components/book/ZoomLightbox";
+import { getAllProjects, getProjectBySlug } from "@/lib/projects";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://mahones-art-portfolio.vercel.app";
 
-export function generateStaticParams() {
-  return PROJECTS.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  await getAllProjects();
 }
 
 export async function generateMetadata({
@@ -17,7 +18,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const project = PROJECTS.find((p) => p.slug === slug);
+  const project = await getProjectBySlug(slug);
 
   if (!project) {
     return { title: "Œuvre introuvable" };
