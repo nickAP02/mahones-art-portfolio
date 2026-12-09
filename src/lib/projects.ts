@@ -79,7 +79,7 @@ export async function getAllProjects(): Promise<ProjectItem[]> {
     .order("sort_order", { ascending: true });
 
   if (error) {
-    console.error("Erreur chargement projets Supabase :", error.message);
+    console.error("Erreur de chargement des projets :", error.message);
     return [];
   }
 

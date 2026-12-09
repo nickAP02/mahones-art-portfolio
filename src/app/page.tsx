@@ -1,8 +1,6 @@
 import { ExhibitionWall } from "@/components/gallery/ExhibitionWall";
 import { getAllProjects } from "@/lib/projects";
 
-export const revalidate = 60; // Rafraîchit le catalogue toutes les 60s après ajout dans Supabase
-
 export default async function HomePage() {
   const projects = await getAllProjects();
 
