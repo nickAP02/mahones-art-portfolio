@@ -10,6 +10,9 @@ const SITE_URL =
 
 export async function generateStaticParams() {
   const projects = await getAllProjects();
+  if (!Array.isArray(projects) || projects.length === 0) {
+    return [{ slug: "apercu" }];
+  }
   return projects.map((project) => ({ slug: project.slug }));
 }
 

@@ -25,6 +25,28 @@ interface RawProjectRow {
   project_process_stages?: RawProcessStage[];
 }
 
+const PROJECT_SELECT = `
+  slug,
+  title,
+  year,
+  category,
+  medium,
+  tone,
+  accent_color,
+  frame_ratio,
+  cover_image,
+  summary,
+  artist_notes,
+  showcase_images,
+  project_process_stages (
+    id,
+    label,
+    image,
+    caption,
+    sort_order
+  )
+`;
+
 function mapProject(row: RawProjectRow): ProjectItem {
   const stages: ProcessStage[] = (row.project_process_stages ?? [])
     .sort((a, b) => a.sort_order - b.sort_order)
@@ -34,6 +56,11 @@ function mapProject(row: RawProjectRow): ProjectItem {
       image: s.image,
       caption: s.caption ?? undefined,
     }));
+
+    const showcase =
+    row.showcase_images && row.showcase_images.length > 0
+      ? row.showcase_images
+      : [row.cover_image];
 
   return {
     slug: row.slug,
@@ -47,75 +74,58 @@ function mapProject(row: RawProjectRow): ProjectItem {
     coverImage: row.cover_image,
     summary: row.summary,
     artistNotes: row.artist_notes,
-    showcaseImages: row.showcase_images ?? [row.cover_image],
+    showcaseImages: showcase,
     processStages: stages.length > 0 ? stages : undefined,
   };
 }
 
-export async function getAllProjects(): Promise<ProjectItem[]> {
-  const { data, error } = await supabase
-    .from("projects")
-    .select(`
-      slug,
-      title,
-      year,
-      category,
-      medium,
-      tone,
-      accent_color,
-      frame_ratio,
-      cover_image,
-      summary,
-      artist_notes,
-      showcase_images,
-      project_process_stages (
-        id,
-        label,
-        image,
-        caption,
-        sort_order
-      )
-    `)
-    .order("sort_order", { ascending: true });
-
-  if (error) {
-    console.error("Erreur de chargement des projets :", error.message);
-    return [];
-  }
-
-  return (data as RawProjectRow[]).map(mapProject);
+function hasSupabaseEnv(): boolean {
+  return Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  );
 }
 
-export async function getProjectBySlug(slug: string): Promise<ProjectItem | null> {
-  const { data, error } = await supabase
-    .from("projects")
-    .select(`
-      slug,
-      title,
-      year,
-      category,
-      medium,
-      tone,
-      accent_color,
-      frame_ratio,
-      cover_image,
-      summary,
-      artist_notes,
-      showcase_images,
-      project_process_stages (
-        id,
-        label,
-        image,
-        caption,
-        sort_order
-      )
-    `)
-    .eq("slug", slug)
-    .single();
+export async function getAllProjects(): Promise<ProjectItem[]> {
+  "use cache";
+  try {
+    if (!hasSupabaseEnv()) {
+      return [];
+    }
+    const { data, error } = await supabase
+      .from("projects")
+      .select(PROJECT_SELECT)
+      .order("sort_order", { ascending: true });
+  
+    if (error) {
+      console.error("Erreur de chargement des projets :", error.message);
+      return [];
+    }
+  
+    return (data as RawProjectRow[]).map(mapProject);
+  
+  } catch (error) {
+    return [];
+  }}
 
-  if (error || !data) {
+export async function getProjectBySlug(slug: string): Promise<ProjectItem | null> {
+  "use cache";
+  try {
+    if (!hasSupabaseEnv()) {
+      return null;
+    }
+    const { data, error } = await supabase
+      .from("projects")
+      .select(PROJECT_SELECT)
+      .eq("slug", slug)
+      .single();
+  
+    if (error || !data) {
+      return null;
+    }
+  
+    return mapProject(data as RawProjectRow);
+  } catch {
     return null;
   }
-
-  return mapProject(data as RawProjectRow);
 }
