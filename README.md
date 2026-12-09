@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mahones — Portfolio d’illustration
 
-## Getting Started
+Site vitrine immersif dédié à un artiste illustrateur et animateur de bande dessinée pour l'artiste **Mahones Art**. Construit avec **Next.js** et **GSAP**, le portfolio raconte chaque projet à travers une expérience visuelle inspirée à la fois d’une galerie d’exposition et d’un book d’illustrateur.
 
-First, run the development server:
+## Le projet
+
+Planches, croquis, storyboards et boucles d’animation composent une découverte de l’univers de l’artiste et de son processus créatif. Les animations accompagnent les œuvres et renforcent leur narration visuelle.
+
+## Technologies
+
+- [Next.js](https://nextjs.org/)
+- [GSAP](https://gsap.com/)
+
+## Installation
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Rendez-vous sur [http://localhost:3000](http://localhost:3000) pour découvrir le site en local.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Formats présentés
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Planches de bande dessinée
+- Croquis et recherches graphiques
+- Storyboards
+- Boucles d’animation
 
-## Learn More
+## Licence
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+À définir selon les conditions de diffusion du projet et des œuvres présentées.

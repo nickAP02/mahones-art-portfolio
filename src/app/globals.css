@@ -1,26 +1,33 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  /* Surfaces Galerie & Book */
+  --bg-gallery: #faf8f5;
+  --bg-book-warm: #f3e7c9;
+  --bg-dark-room: #231a14;
+  --surface-card: #ffffff;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Typographie & Traits */
+  --ink-primary: #181512;
+  --ink-muted: #5c534a;
+  --border-frame: #2c241d;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* Accents chromatiques Mahones Art */
+  --accent-coral: #ee6c8a;
+  --accent-amber: #f5be49;
+  --accent-ochre: #b8621b;
+  --accent-violet: #7b3fe4;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-gallery);
+  color: var(--ink-primary);
+  font-feature-settings: "liga" 1, "kern" 1;
+  overflow-x: hidden;
+}
+
+/* Grain papier subtil pour l'effet book */
+.paper-texture {
+  background-image: radial-gradient(rgba(24, 21, 18, 0.04) 1px, transparent 0);
+  background-size: 20px 20px;
 }
