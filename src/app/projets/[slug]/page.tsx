@@ -9,7 +9,8 @@ const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://mahones-art-portfolio.vercel.app";
 
 export async function generateStaticParams() {
-  await getAllProjects();
+  const projects = await getAllProjects();
+  return projects.map((project) => ({ slug: project.slug }));
 }
 
 export async function generateMetadata({
