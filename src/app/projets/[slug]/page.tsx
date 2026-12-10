@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PROJECTS } from "@/data/projects";
+import { BOOK_COPY, COMMON_COPY } from "@/lib/i18n";
+import { getLocaleFromCookies } from "@/lib/i18n-server";
 import { ZoomLightbox } from "@/components/book/ZoomLightbox";
 import { getAllProjects, getProjectBySlug } from "@/lib/projects";
 
@@ -9,7 +11,7 @@ const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://mahones-art-portfolio.vercel.app";
 
 export async function generateStaticParams() {
-  const projects = await getAllProjects();
+  const projects = await getAllProjects("fr");
   if (!Array.isArray(projects) || projects.length === 0) {
     return [{ slug: "apercu" }];
   }
@@ -21,11 +23,12 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
+  const [{ slug }, locale] = await Promise.all([params, getLocaleFromCookies()]);
+  const copy = BOOK_COPY[locale];
   const project = await getProjectBySlug(slug);
 
   if (!project) {
-    return { title: "Œuvre introuvable" };
+    return { title: copy.notFoundTitle };
   }
 
   return {
@@ -49,13 +52,14 @@ export async function generateMetadata({
   };
 }
 
-export default async function ProjectBookPage({
+async function ProjectBookContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params;
-  const project = PROJECTS.find((p) => p.slug === slug);
+  const [{ slug }, locale] = await Promise.all([params, getLocaleFromCookies()]);
+  const copy = BOOK_COPY[locale];
+  const project = await getProjectBySlug(slug);
 
   if (!project) notFound();
 
@@ -66,7 +70,9 @@ export default async function ProjectBookPage({
     description: project.summary,
     artMedium: project.medium,
     dateCreated: project.year,
-    image: `${SITE_URL}${project.coverImage}`,
+    image: project.coverImage.startsWith("http")
+      ? project.coverImage
+      : `${SITE_URL}${project.coverImage}`,
     url: `${SITE_URL}/projets/${project.slug}`,
     creator: {
       "@type": "Person",
@@ -86,7 +92,7 @@ export default async function ProjectBookPage({
           href="/"
           className="inline-flex items-center gap-2 text-sm text-[#5c534a] hover:text-[#181512]"
         >
-          ← Retour à la salle d&apos;exposition
+          {copy.backToGallery}
         </Link>
 
         <header className="mt-8 grid gap-8 border-b border-[#2c241d]/15 pb-10 md:grid-cols-12">
@@ -105,7 +111,7 @@ export default async function ProjectBookPage({
 
           <aside className="rounded bg-[#f3e7c9] p-6 md:col-span-4">
             <h2 className="text-xs font-semibold uppercase tracking-widest text-[#B8621B]">
-              Note de l&apos;artiste
+              {copy.artistNotesTitle}
             </h2>
             <p className="mt-3 text-sm leading-relaxed">{project.artistNotes}</p>
           </aside>
@@ -116,7 +122,7 @@ export default async function ProjectBookPage({
             <ZoomLightbox
               key={img}
               src={img}
-              alt={`${project.title} (${project.medium}) — planche ${i + 1}`}
+              alt={`${project.title} (${project.medium}) — ${copy.plateLabel(i)}`}
             />
           ))}
         </section>
@@ -124,7 +130,7 @@ export default async function ProjectBookPage({
         {project.processStages && project.processStages.length > 0 && (
           <section className="mt-16 border-t border-[#2c241d]/15 pt-12">
             <h2 className="font-serif text-2xl font-semibold">
-              Coulisses du book &amp; étapes graphiques
+              {copy.processTitle}
             </h2>
             <div className="mt-6 grid gap-8 md:grid-cols-2">
               {project.processStages.map((stage) => (
@@ -144,5 +150,23 @@ export default async function ProjectBookPage({
         )}
       </div>
     </div>
+  );
+}
+
+export default function ProjectBookPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#faf8f5] px-6 py-14 text-sm text-[#5c534a]">
+          {COMMON_COPY.fr.loadingMessage}
+        </div>
+      }
+    >
+      <ProjectBookContent params={params} />
+    </Suspense>
   );
 }

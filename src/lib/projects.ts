@@ -1,5 +1,7 @@
 import { supabase } from "@/lib/supabase";
 import { GalleryTone, FrameRatio, ProjectCategory, ProjectItem, ProcessStage } from "@/types/project";
+import { COMMON_COPY, Locale } from "./i18n";
+import { getLocaleFromCookies } from "./i18n-server";
 
 interface RawProcessStage {
   id: string;
@@ -86,9 +88,10 @@ function hasSupabaseEnv(): boolean {
   );
 }
 
-export async function getAllProjects(): Promise<ProjectItem[]> {
+export async function getAllProjects(locale: Locale="en"): Promise<ProjectItem[]> {
   "use cache";
   try {
+    const copy = COMMON_COPY[locale];
     if (!hasSupabaseEnv()) {
       return [];
     }
@@ -98,7 +101,7 @@ export async function getAllProjects(): Promise<ProjectItem[]> {
       .order("sort_order", { ascending: true });
   
     if (error) {
-      console.error("Erreur de chargement des projets :", error.message);
+      console.error(copy.errorMessage, error.message);
       return [];
     }
   
